@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Home } from './components/Home';
 import { DeleteFeature } from './components/features/DeleteFeature';
 import { MergeFeature } from './components/features/MergeFeature';
+import { SplitFeature } from './components/features/SplitFeature';
 import './index.css';
 
-type Feature = 'home' | 'merge' | 'delete';
+type Feature = 'home' | 'merge' | 'delete' | 'split';
 
 function App() {
   const [currentFeature, setCurrentFeature] = useState<Feature>('home');
@@ -30,6 +31,10 @@ function App() {
 
           {currentFeature === 'delete' && (
             <DeleteFeature onBack={() => setCurrentFeature('home')} />
+          )}
+
+          {currentFeature === 'split' && (
+            <SplitFeature onBack={() => setCurrentFeature('home')} />
           )}
         </main>
       </div>
