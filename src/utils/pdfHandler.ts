@@ -1,4 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
+import JSZip from 'jszip';
 
 /**
  * Merges multiple PDF files into a single PDF.
@@ -87,4 +88,57 @@ export async function deletePages(file: File, pagesToDelete: number[]): Promise<
   }
 
   return await newPdf.save();
+}
+
+/**
+ * Splits a PDF into multiple PDFs based on provided ranges.
+ * @param file The original PDF file.
+ * @param ranges Array of {from, to} (1-based indices).
+ */
+export async function splitPdfByRanges(file: File, ranges: { from: number; to: number }[]): Promise<Uint8Array[]> {
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await PDFDocument.load(arrayBuffer);
+  const splitPdfs: Uint8Array[] = [];
+
+  for (const range of ranges) {
+    const newPdf = await PDFDocument.create();
+    const indices = [];
+    for (let i = range.from - 1; i < range.to; i++) {
+      if (i >= 0 && i < pdf.getPageCount()) {
+        indices.push(i);
+      }
+    }
+    if (indices.length > 0) {
+      const copiedPages = await newPdf.copyPages(pdf, indices);
+      copiedPages.forEach((page) => newPdf.addPage(page));
+      splitPdfs.push(await newPdf.save());
+    }
+  }
+
+  return splitPdfs;
+}
+
+/**
+ * Creates a ZIP file containing multiple PDF documents.
+ * @param pdfs Array of {name, bytes} objects.
+ */
+export async function createZipFromPdfs(pdfs: { name: string; bytes: Uint8Array }[]): Promise<Uint8Array> {
+  const zip = new JSZip();
+  pdfs.forEach((pdf) => {
+    zip.file(pdf.name, pdf.bytes);
+  });
+  return await zip.generateAsync({ type: 'uint8array' });
+}
+
+/**
+ * Trigger download for any Uint8Array data.
+ */
+export function downloadFile(data: Uint8Array, filename: string, type: string): void {
+  const blob = new Blob([data as unknown as BlobPart], { type });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }

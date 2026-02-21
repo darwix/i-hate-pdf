@@ -1,6 +1,6 @@
 
 interface HomeProps {
-  onNavigate: (feature: 'merge' | 'delete') => void;
+  onNavigate: (feature: 'merge' | 'delete' | 'split') => void;
 }
 
 export function Home({ onNavigate }: HomeProps) {
@@ -23,6 +23,12 @@ export function Home({ onNavigate }: HomeProps) {
           <div className="feature-icon">✂️</div>
           <h3>Delete Pages</h3>
           <p>Remove specific pages from a PDF document.</p>
+        </div>
+
+        <div className="feature-card" onClick={() => onNavigate('split')}>
+          <div className="feature-icon">🥞</div>
+          <h3>Split PDF</h3>
+          <p>Separate one page or a whole set for easy conversion into independent PDF files.</p>
         </div>
       </div>
     </div>
